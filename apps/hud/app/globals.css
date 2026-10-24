@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #040406;
+  --color-ink: #ecebe8;
+  --color-mute: #8a8a96;
+  --color-faint: #4a4a55;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-cyan: #4df3ff;
+  --color-magenta: #ff2e88;
+  --color-violet: #8b5cff;
+  --color-acid: #d7ff3a;
+  --color-amber: #ffb547;
+  --color-blood: #ff4d4d;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+/* The background lives on html only. A body background would paint over the fixed terrain at z -10. */
+html {
+  background: var(--color-void);
+}
+
+body {
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-magenta);
+  color: var(--color-void);
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(180deg, rgb(12 12 16 / 0.78), rgb(6 6 9 / 0.86));
+    backdrop-filter: blur(18px) saturate(1.2);
+    border: 1px solid var(--color-line);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 30px 80px -40px rgb(0 0 0 / 0.9);
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+  .chroma {
+    text-shadow: -1.5px 0 rgb(255 46 136 / 0.75), 1.5px 0 rgb(77 243 255 / 0.75);
+  }
+  .corner {
+    position: relative;
+  }
+  .corner::before,
+  .corner::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: rgb(255 255 255 / 0.35);
+    pointer-events: none;
+  }
+  .corner::before {
+    top: -1px;
+    left: -1px;
+    border-top: 1px solid;
+    border-left: 1px solid;
+  }
+  .corner::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+  }
+}
+
+.vignette {
+  background:
+    radial-gradient(130% 80% at 50% 100%, transparent 45%, rgb(4 4 6 / 0.8) 100%),
+    linear-gradient(180deg, rgb(4 4 6 / 0.9) 0%, transparent 26%, transparent 80%, rgb(4 4 6 / 0.45) 100%);
+}
+
+.noise {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

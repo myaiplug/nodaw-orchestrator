@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.pnpm-store/
+
+# Env and local state
+.env
+.env.local
+.env*.local
+.DS_Store
+*.log
+
+# Large third party fixtures fetched by scripts/fetch_fixtures.sh
+packages/translator/tests/assets/pyflp/

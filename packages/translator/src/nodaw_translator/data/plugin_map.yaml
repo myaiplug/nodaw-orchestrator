@@ -1,0 +1,642 @@
+# FL Studio native plugin -> open-source DSP mapping table.
+#
+# Read this table as "what to load instead", not "what FL does internally".
+#
+# confidence (strongest to weakest):
+#   exact        same math, parameters translated by formula
+#   approximate  same DSP family, decoded parameters translated heuristically
+#   procedural   character recreated by a documented recipe; the original algorithm is not public
+#   name_only    plugin identified by name only; PyFLP 2.2.1 cannot decode its parameters,
+#                so targets load with neutral defaults and the user (or the Mix agent) dials them in
+#   unmapped     no sensible open-source counterpart
+#
+# decoded_by_pyflp: whether PyFLP 2.2.1 exposes typed parameters for this plugin
+# (verified against pyflp/plugin.py: BooBass, FruitKick, Plucked, FruityBalance,
+# FruityBloodOverdrive, FruityCenter, FruityFastDist, FruityNotebook2, FruitySend,
+# FruitySoftClipper, FruityStereoEnhancer, Soundgoodizer, VSTPlugin).
+#
+# Target engines:
+#   ardour_builtin  plugins that ship with every Ardour build (ACE, formerly a-*)
+#   lv2             third-party LV2 bundles. URIs follow each project's published naming;
+#                   run `nodaw-translate lv2-check` on the target machine to confirm what is installed.
+#   soundcraft      SoundCraft built-in plugin ids and parameter ids, read from
+#                   crates/dsp/src/plugins/*.rs (storytold/soundcraft @ ef646cf). Natural units.
+#   airwindows      Airwindows effects by name; the LV2 URI depends on which port is installed.
+#
+# param transforms (see mapping.py): scale, ratio_db, pan, enum, bool, copy.
+
+version: 1
+
+plugins:
+
+  # ------------------------------------------------------------------ dynamics
+  - id: soundgoodizer
+    match: ["Soundgoodizer"]
+    family: multiband_compressor
+    decoded_by_pyflp: true
+    confidence: procedural
+    procedure: soundgoodizer
+    targets:
+      - engine: lv2
+        plugin: LSP Multiband Compressor Stereo
+        uri: http://lsp-plug.in/plugins/lv2/mb_compressor_stereo
+      - engine: lv2
+        plugin: Calf Multiband Compressor
+        uri: http://calf.sourceforge.net/plugins/MultibandCompressor
+      - engine: lv2
+        plugin: ZaMultiCompX2
+        uri: urn:zamaudio:ZaMultiCompX2
+      - engine: soundcraft
+        plugin: compressor
+        note: SoundCraft has no multiband compressor; a single-band glue compressor plus maximizer is the closest built-in chain.
+      - engine: airwindows
+        plugin: Pressure5
+        note: Single-band character alternative.
+    caveats:
+      - Image-Line describes Soundgoodizer as a one-knob processor derived from Maximus with four modes (A to D). The per-mode band settings are not published, so the recipe below is a starting point tuned by ear, not a measurement.
+      - Mode and Amount are decoded exactly from the file. Everything downstream of them is an approximation.
+
+  - id: fruity_limiter
+    match: ["Fruity Limiter"]
+    family: limiter
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: limiter
+        label: Brickwall ceiling (neutral default)
+        params:
+          ceiling_db: { value: -0.3, unit: dB, source: default }
+          release_ms: { value: 50, unit: ms, source: default }
+    targets:
+      - engine: lv2
+        plugin: x42 Digital Peak Limiter Stereo
+        uri: http://gareus.org/oss/lv2/dpl#stereo
+      - engine: lv2
+        plugin: LSP Limiter Stereo
+        uri: http://lsp-plug.in/plugins/lv2/limiter_stereo
+      - engine: lv2
+        plugin: ZaMaximX2
+        uri: urn:zamaudio:ZaMaximX2
+      - engine: soundcraft
+        plugin: maximizer
+        params:
+          ceiling: { value: -0.3, unit: dB, source: default }
+          release: { value: 50, unit: ms, source: default }
+    caveats:
+      - Fruity Limiter also has COMP and NOISE GATE modes. PyFLP does not decode which mode is active, so a limiter is assumed. Check the original preset.
+
+  - id: fruity_compressor
+    match: ["Fruity Compressor"]
+    family: compressor
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: compressor
+        label: Glue compressor (neutral default)
+        params:
+          threshold: { value: -18, unit: dB, source: default }
+          ratio: { value: 3, unit: ratio, source: default }
+          attack: { value: 10, unit: ms, source: default }
+          release: { value: 120, unit: ms, source: default }
+          makeup: { value: 0, unit: dB, source: default }
+    targets:
+      - engine: ardour_builtin
+        plugin: ACE Compressor (stereo)
+        uri: urn:ardour:a-comp#stereo
+      - engine: lv2
+        plugin: ZamCompX2
+        uri: urn:zamaudio:ZamCompX2
+      - engine: lv2
+        plugin: LSP Compressor Stereo
+        uri: http://lsp-plug.in/plugins/lv2/compressor_stereo
+      - engine: lv2
+        plugin: x42 Dynamic Compressor Stereo
+        uri: http://gareus.org/oss/lv2/darc#stereo
+      - engine: soundcraft
+        plugin: compressor
+    caveats:
+      - Parameters are not decoded by PyFLP 2.2.1. Defaults are a transparent 3:1 starting point.
+
+  - id: fruity_multiband_compressor
+    match: ["Fruity Multiband Compressor"]
+    family: multiband_compressor
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: multiband_compressor
+        label: 3-band (neutral default)
+        params:
+          crossover_low: { value: 200, unit: Hz, source: default }
+          crossover_high: { value: 3000, unit: Hz, source: default }
+    targets:
+      - engine: lv2
+        plugin: LSP Multiband Compressor Stereo
+        uri: http://lsp-plug.in/plugins/lv2/mb_compressor_stereo
+      - engine: lv2
+        plugin: Calf Multiband Compressor
+        uri: http://calf.sourceforge.net/plugins/MultibandCompressor
+      - engine: lv2
+        plugin: ZaMultiCompX2
+        uri: urn:zamaudio:ZaMultiCompX2
+
+  - id: maximus
+    match: ["Maximus"]
+    family: multiband_compressor
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: multiband_compressor
+        label: 3-band mastering dynamics (neutral default)
+      - type: limiter
+        params:
+          ceiling_db: { value: -1.0, unit: dB, source: default }
+    targets:
+      - engine: lv2
+        plugin: LSP Multiband Compressor Stereo
+        uri: http://lsp-plug.in/plugins/lv2/mb_compressor_stereo
+      - engine: lv2
+        plugin: Calf Multiband Limiter
+        uri: http://calf.sourceforge.net/plugins/MultibandLimiter
+      - engine: soundcraft
+        plugin: maximizer
+
+  - id: fruity_squeeze
+    match: ["Fruity Squeeze"]
+    family: saturator
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: saturator
+        label: Clip and fold (neutral default)
+    targets:
+      - engine: lv2
+        plugin: Calf Saturator
+        uri: http://calf.sourceforge.net/plugins/Saturator
+      - engine: soundcraft
+        plugin: rectifier
+
+  - id: transient_processor
+    match: ["Transient Processor"]
+    family: transient
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: transient
+    targets:
+      - engine: lv2
+        plugin: Calf Transient Designer
+        uri: http://calf.sourceforge.net/plugins/TransientDesigner
+
+  # ------------------------------------------------------------------ eq / filter
+  - id: fruity_parametric_eq_2
+    match: ["Fruity parametric EQ 2", "Fruity Parametric EQ 2"]
+    family: eq
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: eq
+        label: 7-band parametric, flat until bands are dialled in
+        params:
+          bands: { value: 7, unit: count, source: default }
+    targets:
+      - engine: ardour_builtin
+        plugin: ACE EQ
+        uri: urn:ardour:a-eq
+      - engine: lv2
+        plugin: LSP Parametric Equalizer x8 Stereo
+        uri: http://lsp-plug.in/plugins/lv2/para_equalizer_x8_stereo
+      - engine: lv2
+        plugin: x42-eq (fil4) Stereo
+        uri: http://gareus.org/oss/lv2/fil4#stereo
+      - engine: soundcraft
+        plugin: eq_7band
+        note: Also 7 bands (HPF, LS, 3 peaks, HS, LPF), so a band-for-band port is natural once FL band data is decodable.
+    caveats:
+      - PyFLP 2.2.1 does not decode Parametric EQ 2 band data. The FL plugin blob is preserved in raw form by `nodaw-translate fst` for future decoding.
+
+  - id: fruity_parametric_eq
+    match: ["Fruity parametric EQ", "Fruity Parametric EQ"]
+    family: eq
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: eq
+    targets:
+      - engine: ardour_builtin
+        plugin: ACE EQ
+        uri: urn:ardour:a-eq
+      - engine: soundcraft
+        plugin: eq_7band
+
+  - id: fruity_7_band_eq
+    match: ["Fruity 7 Band EQ", "Fruity 7 band EQ"]
+    family: eq
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: eq
+        label: Graphic EQ, 7 fixed bands
+    targets:
+      - engine: lv2
+        plugin: ZamGEQ31
+        uri: urn:zamaudio:ZamGEQ31
+      - engine: soundcraft
+        plugin: eq_7band
+
+  - id: fruity_filter
+    match: ["Fruity Filter", "Fruity Free Filter"]
+    family: filter
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: filter
+    targets:
+      - engine: lv2
+        plugin: Calf Filter
+        uri: http://calf.sourceforge.net/plugins/Filter
+      - engine: soundcraft
+        plugin: eq_1band
+
+  # ------------------------------------------------------------------ space
+  - id: fruity_reeverb_2
+    match: ["Fruity Reeverb 2"]
+    family: reverb
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: reverb
+        label: Algorithmic room (neutral default)
+        params:
+          decay: { value: 1.6, unit: s, source: default }
+          pre_delay: { value: 20, unit: ms, source: default }
+          mix: { value: 0.2, unit: ratio, source: default }
+    targets:
+      - engine: lv2
+        plugin: Dragonfly Room Reverb
+        uri: urn:dragonfly:room
+      - engine: lv2
+        plugin: Dragonfly Hall Reverb
+        uri: urn:dragonfly:hall
+      - engine: ardour_builtin
+        plugin: ACE Reverb
+        uri: urn:ardour:a-reverb
+      - engine: soundcraft
+        plugin: room_reverb
+        params:
+          decay: { value: 1.6, unit: s, source: default }
+          pre_delay: { value: 20, unit: ms, source: default }
+          mix: { value: 20, unit: "%", source: default }
+      - engine: airwindows
+        plugin: Chamber
+    caveats:
+      - On a mixer insert FL reverbs are often used 100% wet on a send bus. Check `routes_to` before trusting the mix default.
+
+  - id: fruity_reeverb
+    match: ["Fruity Reeverb"]
+    family: reverb
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: reverb
+    targets:
+      - engine: lv2
+        plugin: Dragonfly Room Reverb
+        uri: urn:dragonfly:room
+      - engine: soundcraft
+        plugin: room_reverb
+
+  - id: fruity_convolver
+    match: ["Fruity Convolver"]
+    family: reverb
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: reverb
+        label: Convolution (impulse response path not decoded)
+    targets:
+      - engine: lv2
+        plugin: LSP Impulse Reverb Stereo
+        uri: null
+        note: LSP ships impulse reverb and convolver plugins; confirm the exact URI with lv2ls.
+    caveats:
+      - The impulse response file is referenced inside the opaque state. Without it the space cannot be reproduced.
+
+  - id: fruity_delay_3
+    match: ["Fruity Delay 3"]
+    family: delay
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: delay
+        label: Tempo-synced stereo delay (neutral default)
+        params:
+          time: { value: 375, unit: ms, source: default }
+          feedback: { value: 0.3, unit: ratio, source: default }
+          mix: { value: 0.25, unit: ratio, source: default }
+          lpf: { value: 8000, unit: Hz, source: default }
+    targets:
+      - engine: ardour_builtin
+        plugin: ACE Delay
+        uri: urn:ardour:a-delay
+      - engine: lv2
+        plugin: Calf Vintage Delay
+        uri: http://calf.sourceforge.net/plugins/VintageDelay
+      - engine: lv2
+        plugin: ZamDelay
+        uri: urn:zamaudio:ZamDelay
+      - engine: soundcraft
+        plugin: mod_delay
+        params:
+          time: { value: 375, unit: ms, source: default }
+          feedback: { value: 30, unit: "%", source: default }
+          mix: { value: 25, unit: "%", source: default }
+          lpf: { value: 8000, unit: Hz, source: default }
+    caveats:
+      - The default time is a dotted eighth at 120 BPM. The translator rescales it to the project tempo.
+
+  - id: fruity_delay_2
+    match: ["Fruity Delay 2", "Fruity delay 2", "Fruity Delay"]
+    family: delay
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain:
+      - type: delay
+    targets:
+      - engine: ardour_builtin
+        plugin: ACE Delay
+        uri: urn:ardour:a-delay
+      - engine: soundcraft
+        plugin: mod_delay
+
+  # ------------------------------------------------------------------ modulation / time
+  - id: gross_beat
+    match: ["Gross Beat"]
+    family: time_fx
+    decoded_by_pyflp: false
+    confidence: unmapped
+    chain:
+      - type: time_fx
+        label: Time and volume envelopes per beat (not reproducible from the file)
+    targets:
+      - engine: lv2
+        plugin: Calf Pulsator
+        uri: http://calf.sourceforge.net/plugins/Pulsator
+        note: Covers only rhythmic volume gating, never the time remapping (stutter, tape stop, half-time).
+    caveats:
+      - Gross Beat state is opaque. Recommended path is to bounce the processed audio in FL, or rebuild the effect as audio edits and automation with the Arranger agent.
+
+  - id: fruity_chorus
+    match: ["Fruity Chorus"]
+    family: chorus
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain: [{ type: chorus }]
+    targets:
+      - engine: lv2
+        plugin: Calf Multi Chorus
+        uri: http://calf.sourceforge.net/plugins/MultiChorus
+      - engine: soundcraft
+        plugin: chorus
+
+  - id: fruity_flanger
+    match: ["Fruity Flanger", "Fruity Flangus"]
+    family: chorus
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain: [{ type: chorus, label: Flanger }]
+    targets:
+      - engine: lv2
+        plugin: Calf Flanger
+        uri: http://calf.sourceforge.net/plugins/Flanger
+      - engine: soundcraft
+        plugin: flanger
+
+  - id: fruity_phaser
+    match: ["Fruity Phaser"]
+    family: chorus
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain: [{ type: chorus, label: Phaser }]
+    targets:
+      - engine: lv2
+        plugin: Calf Phaser
+        uri: http://calf.sourceforge.net/plugins/Phaser
+      - engine: soundcraft
+        plugin: phaser
+
+  # ------------------------------------------------------------------ colour
+  - id: fruity_soft_clipper
+    match: ["Fruity Soft Clipper"]
+    family: saturator
+    decoded_by_pyflp: true
+    confidence: approximate
+    chain:
+      - type: saturator
+        label: Soft clip
+        params:
+          threshold: { from: threshold, fn: scale, args: { k: 0.01 }, unit: ratio }
+          post: { from: post, fn: ratio_db, args: { ref: 128 }, unit: dB }
+    targets:
+      - engine: lv2
+        plugin: Calf Saturator
+        uri: http://calf.sourceforge.net/plugins/Saturator
+      - engine: soundcraft
+        plugin: saturator
+        params:
+          output: { from: post, fn: ratio_db, args: { ref: 128 }, unit: dB }
+      - engine: airwindows
+        plugin: ADClip8
+    caveats:
+      - Raw scales inferred from PyFLP fixture defaults (threshold 100, post 128 = unity). The clip curve shape itself is not published.
+
+  - id: fruity_fast_dist
+    match: ["Fruity Fast Dist"]
+    family: saturator
+    decoded_by_pyflp: true
+    confidence: approximate
+    chain:
+      - type: saturator
+        label: Fast distortion
+        params:
+          pre: { from: pre, fn: ratio_db, args: { ref: 128 }, unit: dB }
+          threshold: { from: threshold, fn: scale, args: { k: 0.1 }, unit: ratio }
+          kind: { from: kind, fn: copy }
+          mix: { from: mix, fn: scale, args: { k: 0.0078125 }, unit: ratio }
+          post: { from: post, fn: ratio_db, args: { ref: 128 }, unit: dB }
+    targets:
+      - engine: lv2
+        plugin: Calf Saturator
+        uri: http://calf.sourceforge.net/plugins/Saturator
+      - engine: soundcraft
+        plugin: saturator
+        params:
+          drive: { from: pre, fn: ratio_db, args: { ref: 128 }, unit: dB }
+          mix: { from: mix, fn: scale, args: { k: 0.78125 }, unit: "%" }
+    caveats:
+      - Kind A and B are distinct transfer curves in FL. Both map to the same saturator here.
+
+  - id: fruity_blood_overdrive
+    match: ["Fruity Blood Overdrive"]
+    family: saturator
+    decoded_by_pyflp: true
+    confidence: approximate
+    caveats: ["Raw knob values are copied. The drive curve differs from Calf and Airwindows, so match level by ear."]
+    chain:
+      - type: saturator
+        label: Overdrive
+        params:
+          pre_amp: { from: pre_amp, fn: copy }
+          color: { from: color, fn: copy }
+          pre_band: { from: pre_band, fn: copy }
+          post_filter: { from: post_filter, fn: copy }
+          x100: { from: x100, fn: bool }
+    targets:
+      - engine: lv2
+        plugin: Calf Saturator
+        uri: http://calf.sourceforge.net/plugins/Saturator
+      - engine: soundcraft
+        plugin: saturator
+      - engine: airwindows
+        plugin: PurestDrive
+
+  - id: fruity_waveshaper
+    match: ["Fruity WaveShaper", "Fruity Waveshaper"]
+    family: saturator
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain: [{ type: saturator, label: Waveshaper (curve not decoded) }]
+    targets:
+      - engine: soundcraft
+        plugin: saturator
+
+  - id: fruity_stereo_enhancer
+    match: ["Fruity Stereo Enhancer"]
+    family: stereo_width
+    decoded_by_pyflp: true
+    confidence: approximate
+    caveats: ["Separation and phase offset are decoded. The width law of the target is not calibrated against FL."]
+    chain:
+      - type: stereo_width
+        params:
+          stereo_separation: { from: stereo_separation, fn: copy }
+          phase_offset: { from: phase_offset, fn: copy }
+          phase_inversion: { from: phase_inversion, fn: copy }
+          effect_position: { from: effect_position, fn: copy }
+      - type: gain
+        params:
+          gain_db: { from: volume, fn: ratio_db, args: { ref: 256 } , unit: dB }
+          pan: { from: pan, fn: pan, args: { ref: 128 } }
+    targets:
+      - engine: lv2
+        plugin: Calf Stereo Tools
+        uri: http://calf.sourceforge.net/plugins/StereoTools
+      - engine: lv2
+        plugin: Calf Haas Enhancer
+        uri: http://calf.sourceforge.net/plugins/HaasEnhancer
+        note: Use when phase_offset is non-zero (FL implements width partly with an inter-channel delay).
+
+  - id: fruity_stereo_shaper
+    match: ["Fruity Stereo Shaper"]
+    family: stereo_width
+    decoded_by_pyflp: false
+    confidence: name_only
+    chain: [{ type: stereo_width }]
+    targets:
+      - engine: lv2
+        plugin: Calf Stereo Tools
+        uri: http://calf.sourceforge.net/plugins/StereoTools
+
+  # ------------------------------------------------------------------ utility
+  - id: fruity_balance
+    match: ["Fruity Balance"]
+    family: utility
+    decoded_by_pyflp: true
+    confidence: approximate
+    chain:
+      - type: gain
+        params:
+          gain_db: { from: volume, fn: ratio_db, args: { ref: 256 }, unit: dB }
+          pan: { from: pan, fn: pan, args: { ref: 128 } }
+    targets:
+      - engine: soundcraft
+        plugin: gain
+        params:
+          gain: { from: volume, fn: ratio_db, args: { ref: 256 }, unit: dB }
+    caveats:
+      - The processing is plain gain plus pan. The raw-to-dB scale assumes 256 is unity (the PyFLP fixture default); the exact FL knob taper is not published.
+
+  - id: fruity_center
+    match: ["Fruity Center"]
+    family: utility
+    decoded_by_pyflp: true
+    confidence: exact
+    chain:
+      - type: utility
+        label: DC offset removal
+        params:
+          enabled: { from: enabled, fn: bool }
+    targets:
+      - engine: soundcraft
+        plugin: dc_offset_removal
+      - engine: airwindows
+        plugin: DCVoltage
+        note: Any first-order DC blocker is equivalent in purpose.
+
+  - id: fruity_send
+    match: ["Fruity Send"]
+    family: utility
+    decoded_by_pyflp: true
+    confidence: approximate
+    caveats: ["A send inside the chain is rebuilt as routing. Engines without post-slot sends place it post-fader."]
+    chain:
+      - type: utility
+        label: Post-slot send (routing, handled by the exporter)
+        params:
+          send_to: { from: send_to, fn: copy }
+          dry: { from: dry, fn: ratio_db, args: { ref: 256 }, unit: dB }
+          volume: { from: volume, fn: ratio_db, args: { ref: 256 }, unit: dB }
+          pan: { from: pan, fn: pan, args: { ref: 128 } }
+    targets: []
+
+  - id: fruity_notebook
+    match: ["Fruity Notebook 2", "Fruity Notebook"]
+    family: utility
+    decoded_by_pyflp: true
+    confidence: exact
+    chain: []
+    targets: []
+    caveats: ["No audio processing. Notes are kept in the recipe only."]
+
+  - id: analysis_only
+    match: ["Fruity dB Meter", "Fruity Spectroman", "Wave Candy", "Fruity Peak Controller", "Fruity Formula Controller", "Fruity X-Y Controller", "Fruity Envelope Controller"]
+    family: utility
+    decoded_by_pyflp: false
+    confidence: exact
+    chain: []
+    targets: []
+    caveats: ["Metering or control-only plugin. Nothing to translate. Controller links become automation in the target engine."]
+
+# Third-party plugins hosted through Fruity Wrapper. Matched against VST name.
+# These carry the plugin name and vendor reliably, never the state.
+vst:
+  - match: ["Pro-Q 3", "FabFilter Pro-Q 3", "Pro-Q 4", "FabFilter Pro-Q 4"]
+    family: eq
+    use: fruity_parametric_eq_2
+  - match: ["Pro-C 2", "FabFilter Pro-C 2"]
+    family: compressor
+    use: fruity_compressor
+  - match: ["Pro-L 2", "FabFilter Pro-L 2"]
+    family: limiter
+    use: fruity_limiter
+  - match: ["ValhallaVintageVerb", "ValhallaRoom", "ValhallaPlate", "ValhallaSupermassive"]
+    family: reverb
+    use: fruity_reeverb_2
+  - match: ["ValhallaDelay", "EchoBoy"]
+    family: delay
+    use: fruity_delay_3
+  - match: ["OTT"]
+    family: multiband_compressor
+    use: fruity_multiband_compressor
+  - match: ["DJMFilter"]
+    family: filter
+    use: fruity_filter
