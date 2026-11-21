@@ -101,3 +101,26 @@ See "What was not verified" in [ARCHITECTURE.md](ARCHITECTURE.md).
 Translator: GPL-3.0-or-later, because it imports PyFLP (GPL-3.0). Everything else: MIT. The MIT packages talk
 to the translator only over its CLI and HTTP API. FL Studio and its plugin names are trademarks of Image-Line.
 This project is not affiliated with Image-Line.
+
+## Web demo
+
+The HUD deploys to Vercel as a standalone demo (simulator mode).
+
+```bash
+cd apps/hud
+pnpm install
+pnpm build
+# vercel --prod   (or connect the GitHub repo)
+```
+
+`apps/hud/vercel.json` is included. When local Python services are running, the HUD reconnects automatically.
+
+## Desktop (Windows EXE)
+
+```bash
+cd desktop
+npm install
+npm run build:win
+```
+
+Produces a styled NSIS installer matching the Chromatic Nihilism / cyber-HUD aesthetic. See `desktop/README.md` for assets and packaging notes.
