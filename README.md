@@ -1,6 +1,6 @@
-# NoDAW Pipeline
+# NoDAW Orchestrator
 
-A local, private music production pipeline by NoDAW Labs. It reads FL Studio projects, translates their mix
+A local, private music production orchestrator by NoDAW Labs. It reads FL Studio projects, translates their mix
 into open source engines, and runs a crew of nine agents from idea to approved master, all on your machine.
 
 ![HUD](screenshots/01-home-mesh.png)
@@ -24,8 +24,8 @@ runs end to end with nothing else installed.
 ## Quickstart: Mac and Linux
 
 ```bash
-git clone https://github.com/myaiplug/nodaw-pipeline.git
-cd nodaw-pipeline
+git clone https://github.com/myaiplug/nodaw-orchestrator.git
+cd nodaw-orchestrator
 ./scripts/dev.sh            # first run creates .venv, installs packages, then starts all three services
 ```
 
@@ -34,8 +34,8 @@ Open http://localhost:3000. Ctrl+C stops everything. `./scripts/dev.sh --prod` s
 ## Quickstart: Windows PowerShell
 
 ```powershell
-git clone https://github.com/myaiplug/nodaw-pipeline.git
-cd nodaw-pipeline
+git clone https://github.com/myaiplug/nodaw-orchestrator.git
+cd nodaw-orchestrator
 powershell -ExecutionPolicy Bypass -File scripts\dev.ps1     # add -Prod for a production build
 ```
 

@@ -14,7 +14,7 @@ from typing import Any
 import httpx
 
 TOOLS = [
-    {"name": "do_your_thing", "description": "Start the full pipeline from an idea. Stops for approval.",
+    {"name": "do_your_thing", "description": "Start the full orchestrator from an idea. Stops for approval.",
      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "hum_path": {"type": "string"},
                                                       "reference_path": {"type": "string"}, "duration_s": {"type": "number"}}}},
     {"name": "run_status", "description": "Get a run's state and step log.",

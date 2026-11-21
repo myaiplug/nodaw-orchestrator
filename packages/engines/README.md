@@ -1,6 +1,6 @@
 # nodaw-engines
 
-One async interface (`EngineAdapter`) over every engine the pipeline drives. Agents never call an engine
+One async interface (`EngineAdapter`) over every engine the orchestrator drives. Agents never call an engine
 directly, they call `health`, `execute`, `apply`, `render`, `generate` and `split`.
 
 | Adapter | Transport | Checked against | Ran here |

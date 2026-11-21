@@ -1,6 +1,6 @@
 # Architecture
 
-NoDAW Pipeline is a local first production line: an FL Studio project or a plain idea goes in, a crew of
+NoDAW Orchestrator is a local first production line: an FL Studio project or a plain idea goes in, a crew of
 agents drives open source engines through one adapter contract, and the HUD shows every step with undo,
 redo and an approval gate. Nothing leaves the machine unless you configure a remote host yourself.
 

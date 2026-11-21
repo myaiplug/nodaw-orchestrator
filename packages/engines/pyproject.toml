@@ -1,7 +1,7 @@
 [project]
 name = "nodaw-engines"
 version = "0.1.0"
-description = "Engine adapters for the NoDAW pipeline: SoundCraft, AI DAW, Ardour (OSC), LMMS, The Muser, and a mock engine."
+description = "Engine adapters for the NoDAW Orchestrator: SoundCraft, AI DAW, Ardour (OSC), LMMS, The Muser, and a mock engine."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

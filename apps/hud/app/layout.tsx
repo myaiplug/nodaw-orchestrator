@@ -4,8 +4,8 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NoDAW Pipeline",
-  description: "Local, private music production pipeline. Nine agents, one approval.",
+  title: "NoDAW Orchestrator",
+  description: "Local, private music production orchestrator. Nine agents, one approval.",
 };
 
 export const viewport: Viewport = { themeColor: "#040406", width: "device-width", initialScale: 1 };

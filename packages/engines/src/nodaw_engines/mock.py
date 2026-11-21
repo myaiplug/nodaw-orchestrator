@@ -1,6 +1,6 @@
 """Mock engine for dry runs and tests.
 
-Behaves like a real engine (latency, progress, real WAV files on disk) so the whole agent pipeline can
+Behaves like a real engine (latency, progress, real WAV files on disk) so the whole agent orchestrator can
 run with nothing else installed. Audio is a simple synthesized loop, good enough to drive the HUD
 visualizer and to exercise file handling. Loudness numbers are RMS based estimates, not BS.1770.
 """

@@ -10,7 +10,7 @@ export function StageRail() {
   const at = run ? STAGE_RAIL.findIndex((s) => s.state === run.state) : -1;
   const done = run && (TERMINAL.includes(run.state) || run.state === "cataloging");
   return (
-    <ol className="flex items-center gap-1" aria-label="Pipeline stages">
+    <ol className="flex items-center gap-1" aria-label="Orchestrator stages">
       {STAGE_RAIL.map((s, i) => {
         const past = done || (at >= 0 && i < at);
         const now = i === at;
@@ -44,7 +44,7 @@ export default function TopBar({ onPalette }: { onPalette: () => void }) {
     <header className="relative z-20 flex h-14 items-center justify-between gap-4 border-b border-line bg-void/40 px-4 backdrop-blur-md md:px-6">
       <div className="flex items-center gap-3">
         <span className="chroma font-mono text-[13px] font-semibold tracking-[0.3em]">NODAW</span>
-        <span className="hidden font-mono text-[10px] tracking-[0.3em] text-faint sm:inline">/ PIPELINE</span>
+        <span className="hidden font-mono text-[10px] tracking-[0.3em] text-faint sm:inline">/ ORCHESTRATOR</span>
       </div>
       <div className="hidden md:block">
         <StageRail />

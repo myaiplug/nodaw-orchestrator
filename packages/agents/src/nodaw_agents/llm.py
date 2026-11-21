@@ -1,7 +1,7 @@
 """LLM backends. Ollama through its OpenAI compatible API, or a deterministic mock for dry runs.
 
 Both return a role decision as a dict. The orchestrator validates and fills defaults, so a weak local
-model can never put the pipeline into an invalid state.
+model can never put the orchestrator into an invalid state.
 """
 
 from __future__ import annotations
