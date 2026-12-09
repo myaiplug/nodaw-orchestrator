@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NoDAW Orchestrator · Local production crew</title>
+  <meta name="description" content="FL Studio projects in. Open engines + nine agents out. Local-first NoDAW Orchestrator by NoDAW Labs." />
+  <meta name="theme-color" content="#07080c" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07080c; --fg: #e8eaef; --muted: #8b92a5; --cyan: #00f0ff; --mag: #ff00aa; --mint: #6ee7a8;
+      --line: rgba(255,255,255,.1); --card: #0e1018;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Syne, system-ui, sans-serif; background: var(--bg); color: var(--fg);
+      line-height: 1.5; min-height: 100dvh;
+    }
+    .grid {
+      position: fixed; inset: 0; pointer-events: none; opacity: .35;
+      background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
+    }
+    header, main, footer { position: relative; z-index: 1; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 22px; border-bottom: 1px solid var(--line);
+      background: rgba(7,8,12,.85); backdrop-filter: blur(12px); position: sticky; top: 0;
+    }
+    .brand { font-weight: 800; letter-spacing: .12em; font-size: 13px; }
+    .brand span { color: var(--cyan); }
+    .nav a { color: var(--muted); text-decoration: none; margin-left: 16px; font-size: 13px; }
+    .nav a:hover { color: var(--fg); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 48px 22px 64px; }
+    .eyebrow { color: var(--mint); letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.08; margin: 10px 0 14px; font-weight: 800; }
+    .glow { background: linear-gradient(90deg, var(--cyan), var(--mag)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lede { color: var(--muted); max-width: 36rem; font-size: 1.05rem; }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 8px; }
+    .btn {
+      display: inline-flex; align-items: center; padding: 12px 18px; border-radius: 10px;
+      text-decoration: none; font-weight: 700; font-size: 14px; letter-spacing: .03em;
+      border: 1px solid var(--line); color: var(--fg);
+    }
+    .btn.primary {
+      border-color: rgba(0,240,255,.45);
+      background: linear-gradient(135deg, rgba(0,240,255,.18), rgba(255,0,170,.12));
+      box-shadow: 0 0 32px rgba(0,240,255,.2);
+    }
+    .micro { font-size: 12px; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+    .grid-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 40px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .9rem; }
+    pre {
+      background: #0a0c12; border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+      overflow-x: auto; font-family: "JetBrains Mono", monospace; font-size: 12px; color: #b8c0d0;
+    }
+    h2 { margin: 48px 0 12px; font-size: 1.35rem; }
+    footer {
+      border-top: 1px solid var(--line); padding: 18px 22px; color: var(--muted); font-size: 12px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="grid"></div>
+  <header>
+    <div class="brand">NODAW <span>ORCHESTRATOR</span></div>
+    <nav class="nav">
+      <a href="#install">Install</a>
+      <a href="#features">Features</a>
+      <a href="https://github.com/myaiplug/nodaw-orchestrator" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <p class="eyebrow">Local-first · dry-run ready · NoDAW Labs</p>
+    <h1>Nine agents. Your machine.<br /><span class="glow">Idea to approved master.</span></h1>
+    <p class="lede">
+      Translate FL Studio projects into open engines, run a production crew over WebSocket, and drive the cyber-HUD —
+      all offline-capable. Default mode is dry-run so a fresh clone works with nothing else installed.
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/myaiplug/nodaw-orchestrator">Clone the repo</a>
+      <a class="btn" href="#install">Windows install steps</a>
+      <a class="btn" href="https://github.com/myaiplug/pulp-daw" target="_blank" rel="noreferrer">Pulp DAW front</a>
+    </div>
+    <p class="micro">Built with care in Louisville, KY</p>
+
+    <div class="grid-cards" id="features">
+      <div class="card"><h3>Translator :8710</h3><p>.flp / .fst → neutral recipe, Ardour & SoundCraft export.</p></div>
+      <div class="card"><h3>Agents :8720</h3><p>Nine roles, job queue, JSON-RPC + MCP. Dry-run by default.</p></div>
+      <div class="card"><h3>HUD :3000</h3><p>Next.js studio: terrain, board, recipe viewer, approvals.</p></div>
+      <div class="card"><h3>Desktop</h3><p>Electron + NSIS Windows installer shell in <code>desktop/</code>.</p></div>
+    </div>
+
+    <h2 id="install">Windows: one-shot install + run</h2>
+    <p class="lede" style="margin-bottom:12px">Requires Python 3.11+ and Node 20+. From an elevated-friendly PowerShell:</p>
+    <pre>git clone https://github.com/myaiplug/nodaw-orchestrator.git
+cd nodaw-orchestrator
+powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\dev.ps1
+# HUD → http://localhost:3000</pre>
+
+    <h2>Build Windows installer (NSIS)</h2>
+    <pre>cd desktop
+npm install
+npm run build:win
+# Output: ..\dist\NoDAW Orchestrator Setup *.exe</pre>
+    <p class="micro">Icons and NSIS chrome already live in desktop/. Full offline EXE needs PyInstaller bundling of Python services (see desktop/README.md).</p>
+
+    <h2>Mac / Linux</h2>
+    <pre>./scripts/dev.sh
+# or ./scripts/dev.sh --prod</pre>
+  </main>
+  <footer>
+    <div>NoDAW Orchestrator · NoDAW Labs · Louisville, KY</div>
+    <div>
+      <a href="https://github.com/myaiplug/nodaw-orchestrator">GitHub</a>
+      · <a href="https://nodaw.gumroad.com/">Shop</a>
+    </div>
+  </footer>
+</body>
+</html>
